@@ -4,13 +4,13 @@ set -eo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 controller=$(cd "$here/../behavior_controllers" && pwd)
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/turtlebot-adapter"
-case "${1:-navigation}" in
-    navigation|companion) profile=turtlebot3/${1:-navigation} ;;
-    *) echo "Usage: bash loopback.sh [navigation|companion]" >&2; exit 2 ;;
-esac
-if [[ $profile == turtlebot3/companion ]]; then
-    echo "Companion streams system microphone audio to OpenAI while active. Ctrl+C stops the demo."
+if [[ $# -ne 1 || $1 != companion ]]; then
+    echo "Usage: bash loopback.sh companion" >&2
+    echo "Companion streams system microphone audio to OpenAI while active." >&2
+    exit 2
 fi
+profile=turtlebot3/companion
+echo "Companion streams system microphone audio to OpenAI while active. Ctrl+C stops the demo."
 cd "$controller"
 export UV_PROJECT_ENVIRONMENT="$cache/controller"
 export PATH="$cache/tools/bin:$PATH"
@@ -55,11 +55,9 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
-nav_args=()
-if [[ $profile == turtlebot3/companion ]]; then
-    # Keep the simulated goal checker inside the companion's 35 cm arrival bound.
-    params=$(ros2 pkg prefix --share nav2_bringup)/params/nav2_params.yaml
-    /usr/bin/python3 - "$params" "$log/companion.yaml" <<'PY'
+# Keep the simulated goal checker inside the companion's 35 cm arrival bound.
+params=$(ros2 pkg prefix --share nav2_bringup)/params/nav2_params.yaml
+/usr/bin/python3 - "$params" "$log/companion.yaml" <<'PY'
 import sys
 import yaml
 with open(sys.argv[1]) as source:
@@ -68,10 +66,8 @@ params["controller_server"]["ros__parameters"]["general_goal_checker"]["xy_goal_
 with open(sys.argv[2], "w") as target:
     yaml.safe_dump(params, target)
 PY
-    nav_args+=("params_file:=$log/companion.yaml")
-fi
 setsid env --default-signal=INT ros2 launch nav2_bringup tb3_loopback_simulation.launch.py \
-    use_rviz:=False "${nav_args[@]}" >"$log/nav2.log" 2>&1 &
+    use_rviz:=False params_file:="$log/companion.yaml" >"$log/nav2.log" 2>&1 &
 sim=$!
 setsid env --default-signal=INT "$adapter_python" -m turtlebot_adapter serve "$profile" &
 adapter=$!
@@ -100,7 +96,7 @@ if (( SECONDS >= deadline )); then
     exit 1
 fi
 # Prefer the distro command. A private Ubuntu package extraction is useful on WSL without sudo.
-if [[ $profile == turtlebot3/companion ]] && ! command -v espeak-ng >/dev/null; then
+if ! command -v espeak-ng >/dev/null; then
     if [[ -x "$cache/speech/usr/bin/espeak-ng" ]]; then
         speech_lib="$cache/speech/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
         export PATH="$cache/speech/usr/bin:$PATH" LD_LIBRARY_PATH="$speech_lib:${LD_LIBRARY_PATH:-}"

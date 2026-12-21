@@ -12,21 +12,19 @@ class NavigationServer(RobotServer):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="TurtleBot3 navigation service")
+    parser = argparse.ArgumentParser(description="TurtleBot3 companion service")
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check")
     serve = commands.add_parser("serve")
     for command in (check, serve):
-        command.add_argument("profile", choices=[f"{ROBOT}/navigation", f"{ROBOT}/companion"])
+        command.add_argument("profile", choices=[f"{ROBOT}/companion"])
     check.add_argument("--output")
     serve.add_argument("--port", type=int, default=8764)
     serve.add_argument("--map-port", type=int, default=8766)
     args = parser.parse_args()
     config = args.profile.split("/")[1]
     provider = Provider()
-    providers = [provider]
-    if config == "companion":
-        providers.append(AudioProvider())
+    providers = [provider, AudioProvider()]
     if args.command == "check":
         write_manifest(args.output, ROBOT, config, providers)
         return
