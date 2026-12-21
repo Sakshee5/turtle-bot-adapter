@@ -95,16 +95,6 @@ if (( SECONDS >= deadline )); then
     echo "Nav2 did not localize and activate. Check $log/nav2.log" >&2
     exit 1
 fi
-# Prefer the distro command. A private Ubuntu package extraction is useful on WSL without sudo.
-if ! command -v espeak-ng >/dev/null; then
-    if [[ -x "$cache/speech/usr/bin/espeak-ng" ]]; then
-        speech_lib="$cache/speech/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
-        export PATH="$cache/speech/usr/bin:$PATH" LD_LIBRARY_PATH="$speech_lib:${LD_LIBRARY_PATH:-}"
-        export ESPEAK_DATA_PATH="$speech_lib"
-    else
-        echo "Install espeak-ng to enable message playback." >&2
-    fi
-fi
 PYTHONPATH="$controller/src" setsid env --default-signal=INT "$UV_PROJECT_ENVIRONMENT/bin/python" \
     -m behavior_controllers serve "$profile" &
 studio=$!

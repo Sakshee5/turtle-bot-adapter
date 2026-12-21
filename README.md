@@ -8,7 +8,7 @@ Use Ubuntu 24.04 or WSL 2 with ROS 2 Jazzy installed. Check out this repository 
 
 ```bash
 sudo apt update
-sudo apt install python3-pip libpulse0 espeak-ng curl iproute2 \
+sudo apt install python3-pip libpulse0 curl iproute2 \
     ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-nav2-loopback-sim \
     ros-jazzy-nav2-minimal-tb3-sim ros-jazzy-diagnostic-updater
 ```
@@ -27,7 +27,7 @@ Open [Studio](http://127.0.0.1:8765/) and choose **Navigate to** in the sidebar.
 
 ## Try the companion
 
-Try **Play music** → **Play offline demo**. The companion can also search Audius and set, list and cancel reminders. Use **Remember place** after a drive, then ask for a trip by name. The controller manages the place book, patrols and message delivery. Raw coordinate entry stays in Studio. eSpeak NG renders messages locally. The laptop provider exposes ordered 24 kHz mono microphone blocks and a single speaker shared by `play_audio` and drainable `stream_audio`. Only opening a companion audio session starts capture.
+Choose **Play music**, search Audius by title or artist and select a recording. The companion can also set, list and cancel reminders. Use **Remember place** after a drive, then ask for a trip by name. The controller manages saved places and patrols. For “Go to my desk and say dinner is ready,” the voice session waits for the trip to succeed before speaking. Raw coordinate entry stays in Studio. The laptop provider exposes ordered 24 kHz mono microphone blocks and a single speaker shared by `play_audio` and drainable `stream_audio`. Only opening a companion audio session starts capture.
 
 ## Run the adapter separately
 
