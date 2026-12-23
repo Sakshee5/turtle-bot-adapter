@@ -25,9 +25,19 @@ The launcher uses Ubuntu's ROS packages in an adapter environment and the contro
 
 Open [Studio](http://127.0.0.1:8765/) and choose **Navigate to** in the sidebar. Run the sample goal (−1, −0.5, 0) from the initial pose (−2, −0.5, 0). The mint arrow is the robot and the blue ring is the requested goal. Click the map to read coordinates for your next trip. Use **Stop** on an active run to cancel it.
 
+## Use a Windows Spotify login with WSL
+
+If Spotify and Soloist are already set up on Windows, run Studio in PowerShell so it uses that same account and receiver. Stop any previous demo with Ctrl+C first.
+
+1. In WSL, from `turtlebot_adapter`, run `bash loopback.sh companion --adapter-only`. Wait for **Nav2 ready** and keep the terminal open.
+2. In PowerShell, from the sibling `behavior_controllers` directory, run `uv run behaviors serve turtlebot3/companion`. Voice starts with Studio. Open [Studio](http://127.0.0.1:8765/).
+3. To stop, press Ctrl+C in PowerShell first, then in WSL.
+
+Run `uv run spotify-login` from `behavior_controllers` on the same OS as Studio if authorization is needed. See [Connect Spotify](../behavior_controllers/docs/behavior-studio.md#connect-spotify) for Soloist setup. Saved places and reminders also use the Studio user's home directory.
+
 ## Try the companion
 
-Choose **Play music**, search Audius by title or artist and select a recording. The companion can also set, list and cancel reminders. Use **Remember place** after a drive, then ask for a trip by name. The controller manages saved places and patrols. For “Go to my desk and say dinner is ready,” the voice session waits for the trip to succeed before speaking. Raw coordinate entry stays in Studio. The laptop provider exposes ordered 24 kHz mono microphone blocks and a single speaker shared by `play_audio` and drainable `stream_audio`. Only opening a companion audio session starts capture.
+Choose **Play music**, search Spotify by title or artist and select a recording. The companion can also set, list and cancel reminders. Use **Remember place** after a drive, then ask for a trip by name. The controller manages saved places and patrols. For “Go to my desk and say dinner is ready,” the voice session waits for the trip to succeed before speaking. Raw coordinate entry stays in Studio. The laptop provider exposes ordered 24 kHz mono microphone blocks and a single speaker shared by `play_audio` and drainable `stream_audio`. Only opening a companion audio session starts capture.
 
 ## Run the adapter separately
 
